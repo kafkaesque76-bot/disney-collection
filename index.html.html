@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JimJoh Topps Disney Collection</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-hover: #273449;
+    --border: #334155;
+    --text: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-dim: rgba(56, 189, 248, 0.15);
+    --gold: #fbbf24;
+    --emerald: #34d399;
+    --purple: #c084fc;
+    --rose: #fb7185;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 24px;
+    line-height: 1.45;
+  }
+
+  .container { max-width: 1440px; margin: 0 auto; }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; }
+  .subtitle { color: var(--text-muted); font-size: 0.85rem; margin-top: 2px; }
+
+  .stats { display: flex; flex-wrap: wrap; gap: 12px; }
+  .stat-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 8px;
+    text-align: right;
+    min-width: 92px;
+  }
+  .stat-val { font-size: 1.1rem; font-weight: 700; color: var(--accent); }
+  .stat-val.gold { color: var(--gold); }
+  .stat-lbl { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  input, select {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    outline: none;
+  }
+  input { flex: 1; min-width: 240px; }
+  input:focus, select:focus { border-color: var(--accent); }
+
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow-x: auto;
+    max-height: 76vh;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; text-align: left; }
+  thead th {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: #162032;
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+  }
+  thead th:hover { color: var(--text); }
+  td {
+    padding: 9px 12px;
+    border-bottom: 1px solid rgba(51, 65, 85, 0.65);
+    white-space: nowrap;
+  }
+  tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: var(--surface-hover); }
+
+  /* Badges */
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.73rem;
+    font-weight: 600;
+  }
+  .badge-base { background: #334155; color: #e2e8f0; }
+  .badge-one { background: rgba(251, 191, 36, 0.2); color: var(--gold); border: 1px solid rgba(251, 191, 36, 0.45); }
+  .badge-low { background: rgba(251, 113, 133, 0.2); color: var(--rose); border: 1px solid rgba(251, 113, 133, 0.4); }
+  .badge-numbered { background: rgba(52, 211, 153, 0.18); color: var(--emerald); border: 1px solid rgba(52, 211, 153, 0.35); }
+  .badge-parallel { background: rgba(192, 132, 252, 0.2); color: var(--purple); border: 1px solid rgba(192, 132, 252, 0.4); }
+
+  .tag {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-right: 4px;
+  }
+  .tag-auto { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
+  .tag-debut { background: rgba(250, 204, 21, 0.18); color: #fde047; }
+  .tag-iv { background: rgba(244, 114, 182, 0.2); color: #f472b6; }
+  .tag-bookend { background: rgba(167, 139, 250, 0.2); color: #c4b5fd; }
+  .tag-slab { background: rgba(251, 191, 36, 0.25); color: #fcd34d; border: 1px solid rgba(251, 191, 36, 0.5); }
+
+  /* Photo Trigger */
+  .photo-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--accent-dim);
+    color: var(--accent);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    padding: 3px 8px;
+    border-radius: 5px;
+    font-size: 0.73rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .photo-btn:hover { background: var(--accent); color: #0f172a; }
+  .no-photo { color: #475569; font-size: 0.8rem; }
+
+  .filename-hint {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    padding: 2px 5px;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-left: 4px;
+  }
+  .filename-hint:hover {
+    border-color: var(--border);
+    color: var(--text);
+  }
+
+  /* Hover Preview Card */
+  #hoverPreview {
+    position: fixed;
+    display: none;
+    pointer-events: none;
+    z-index: 100;
+    background: #0f172a;
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    padding: 8px;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.7);
+    width: 220px;
+  }
+  #hoverPreview img {
+    width: 100%;
+    height: 280px;
+    object-fit: cover;
+    border-radius: 6px;
+    display: block;
+    background: #1e293b;
+  }
+  #hoverPreview .caption {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    margin-top: 6px;
+    text-align: center;
+  }
+
+  /* Modal Lightbox */
+  #modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.82);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    padding: 20px;
+  }
+  .modal-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    max-width: 460px;
+    width: 100%;
+    padding: 18px;
+    text-align: center;
+  }
+  .modal-card img {
+    width: 100%;
+    max-height: 500px;
+    object-fit: contain;
+    border-radius: 8px;
+    background: #0f172a;
+  }
+  .modal-title { margin-top: 12px; font-weight: 700; font-size: 1.05rem; }
+  .modal-sub { color: var(--text-muted); font-size: 0.83rem; margin-top: 4px; }
+  .modal-path {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.74rem;
+    color: var(--accent);
+    background: #0f172a;
+    padding: 5px 8px;
+    border-radius: 5px;
+    margin: 10px 0 14px;
+    word-break: break-all;
+  }
+  .close-btn {
+    background: #334155;
+    color: white;
+    border: none;
+    padding: 7px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .close-btn:hover { background: #475569; }
+
+  #toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #10b981;
+    color: #064e3b;
+    font-weight: 600;
+    font-size: 0.82rem;
+    padding: 8px 14px;
+    border-radius: 8px;
+    display: none;
+    z-index: 300;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.4);
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div>
+      <h1>JimJoh Topps Disney Collection</h1>
+      <div class="subtitle">Automatically detects matching files in <code>photos/</code> • Click 📋 on any row to copy its expected filename</div>
+    </div>
+    <div class="stats">
+      <div class="stat-box">
+        <div class="stat-val" id="rowCount">0</div>
+        <div class="stat-lbl">Rows</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="totalCards">0</div>
+        <div class="stat-lbl">Total Qty</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val gold" id="oneOfOneCount">0</div>
+        <div class="stat-lbl">1/1s</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="photoCount">0</div>
+        <div class="stat-lbl">Photos Found</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="controls">
+    <input type="text" id="searchInput" placeholder="Search character, subset, property, card #, slab...">
+    <select id="yearFilter">
+      <option value="">All Years</option>
+      <option value="2026">2026</option>
+      <option value="2025">2025</option>
+      <option value="2024">2024</option>
+      <option value="2023">2023</option>
+    </select>
+    <select id="setFilter">
+      <option value="">All Sets</option>
+      <option value="Chrome">Chrome</option>
+      <option value="Neon">Neon</option>
+      <option value="Sapphire">Sapphire</option>
+    </select>
+    <select id="specialFilter">
+      <option value="">All Types</option>
+      <option value="1/1">1/1 Only</option>
+      <option value="numbered">All Numbered</option>
+      <option value="auto">Autographs</option>
+      <option value="slab">Slabbed</option>
+      <option value="iv">Image Variations</option>
+      <option value="bookend">Bookends</option>
+      <option value="photo">Has Photo</option>
+    </select>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Photo</th>
+          <th onclick="sortBy('year')">Year ⇅</th>
+          <th onclick="sortBy('set')">Set ⇅</th>
+          <th onclick="sortBy('num')">Card # ⇅</th>
+          <th onclick="sortBy('subset')">Subset ⇅</th>
+          <th onclick="sortBy('char')">Character ⇅</th>
+          <th onclick="sortBy('prop')">Property ⇅</th>
+          <th onclick="sortBy('type')">Card Type ⇅</th>
+          <th>Attributes</th>
+          <th onclick="sortBy('qty')">Qty ⇅</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Hover Tooltip -->
+<div id="hoverPreview">
+  <img id="hoverImg" src="" alt="Card Preview">
+  <div class="caption" id="hoverCaption"></div>
+</div>
+
+<!-- Click Lightbox -->
+<div id="modal" onclick="closeModal(event)">
+  <div class="modal-card">
+    <img id="modalImg" src="" alt="Full Card">
+    <div class="modal-title" id="modalTitle"></div>
+    <div class="modal-sub" id="modalSub"></div>
+    <div class="modal-path" id="modalPath"></div>
+    <button class="close-btn" onclick="document.getElementById('modal').style.display='none'">Close</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  const cards = [{"year": 2023, "set": "Chrome", "num": "3", "subset": "Base Set", "char": "Aurora", "prop": "", "debut": "", "auto": "", "type": "Base", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2023-chrome-3-aurora-base.jpg"}, {"year": 2023, "set": "Chrome", "num": "10", "subset": "Base Set", "char": "Oswald The Rabbit", "prop": "", "debut": "", "auto": "", "type": "Base", "qty": 2, "iv": false, "bookend": false, "slab": "", "photo": "photos/2023-chrome-10-oswald-the-rabbit-base.jpg"}, {"year": 2023, "set": "Chrome", "num": "8", "subset": "Base Set", "char": "Tinker Bell", "prop": "", "debut": "", "auto": "", "type": "Refractor", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2023-chrome-8-tinker-bell-refractor.jpg"}, {"year": 2023, "set": "Chrome", "num": "20", "subset": "Base Set", "char": "Wreck-It Ralph", "prop": "", "debut": "", "auto": "", "type": "Base", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2023-chrome-20-wreck-it-ralph-base.jpg"}, {"year": 2023, "set": "Chrome", "num": "21", "subset": "Base Set", "char": "Princess Vanellope", "prop": "", "debut": "", "auto": "", "type": "Base", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2023-chrome-21-princess-vanellope-base.jpg"}, {"year": 2023, "set": "Chrome", "num": "26", "subset": "Base Set", "char": "Maui", "prop": "", "debut": "", "auto": "", "type": "Base", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2023-chrome-26-maui-base.jpg"}, {"year": 2023, "set": "Chrome", "num": "32", "subset": "Base Set", "char": "Fox and Hound", "prop": "", "debut": "", "auto": "", "type": "Base", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2023-chrome-32-fox-and-hound-base.jpg"}, {"year": 2023, "set": "Chrome", "num": "36", "subset": "Base Set", "char": "Wall-E", "prop": "", "debut": "", "auto": "", "type": "Refractor", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2023-chrome-36-wall-e-refractor.jpg"}, {"year": 2023, "set": "Chrome", "num": "36", "subset": "Base Set", "char": "Wall-E", "prop": "", "debut": "", "auto": "", "type": "/399", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2023-chrome-36-wall-e-399.jpg"}, {"year": 2023, "set": "Chrome", "num": "47", "subset": "Base Set", "char": "Lotso", "prop": "", "debut": "", "auto": "", "type": "Base", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2023-chrome-47-lotso-base.jpg"}, {"year": 2023, "set": "Chrome", "num": "48", "subset": "Base Set", "char": "Goofy", "prop": "", "debut": "", "auto": "", "type": "Base", "qty": 3, "iv": false, "bookend": false, "slab": "", "photo": "photos/2023-chrome-48-goofy-base.jpg"}, {"year": 2023, "set": "Chrome", "num": "52", "subset": "Base Set", "char": "The Beast", "prop": "", "debut": "", "auto": "", "type": "Base", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2023-chrome-52-the-beast-base.jpg"}, {"year": 2023, "set": "Chrome", "num": "61", "subset": "Base Set", "char": "Buzz Lightyear", "prop": "", "debut": "", "auto": "", "type": "Base", "qty": 2, "iv": false, "bookend": false, "slab": "", "photo": "photos/2023-chrome-61-buzz-lightyear-base.jpg"}, {"year": 2023, "set": "Chrome", "num": "74", "subset": "Base Set", "char": "Olaf", "prop": "", "debut": "", "auto": "", "type": "Base", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2023-chrome-74-olaf-base.jpg"}, {"year": 2023, "set": "Chrome", "num": "78", "subset": "Base Set", "char": "Mulan", "prop": "", "debut": "", "auto": "", "type": "Base", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2023-chrome-78-mulan-base.jpg"}, {"year": 2023, "set": "Chrome", "num": "83", "subset": "Base Set", "char": "Woody", "prop": "", "debut": "", "auto": "", "type": "Base", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2023-chrome-83-woody-base.jpg"}, {"year": 2023, "set": "Chrome", "num": "86", "subset": "Base Set", "char": "Donald Duck", "prop": "", "debut": "", "auto": "", "type": "Base", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2023-chrome-86-donald-duck-base.jpg"}, {"year": 2023, "set": "Chrome", "num": "89", "subset": "Base Set", "char": "Maleficent", "prop": "", "debut": "", "auto": "", "type": "Base", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2023-chrome-89-maleficent-base.jpg"}, {"year": 2023, "set": "Chrome", "num": "98", "subset": "Base Set", "char": "Dumbo", "prop": "", "debut": "", "auto": "", "type": "Refractor", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2023-chrome-98-dumbo-refractor.jpg"}, {"year": 2023, "set": "Chrome", "num": "IM-9", "subset": "Iconic Moments", "char": "Falling With Style", "prop": "Toy Story | 1:6 packs", "debut": "", "auto": "", "type": "Base", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2023-chrome-im-9-falling-with-style-base.jpg"}, {"year": 2023, "set": "Chrome", "num": "IM-15", "subset": "Iconic Moments", "char": "Escape from a Plane", "prop": "Toy Story 2 | 1:6 packs", "debut": "", "auto": "", "type": "Base", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2023-chrome-im-15-escape-from-a-plane-base.jpg"}, {"year": 2023, "set": "Chrome", "num": "IM-24", "subset": "Iconic Moments", "char": "Where’s My Super Suit?", "prop": "The Incredibles | 1:6 packs", "debut": "", "auto": "", "type": "Base", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2023-chrome-im-24-where-s-my-super-suit-base.jpg"}, {"year": 2023, "set": "Chrome", "num": "SC-5", "subset": "Stitch in Costume", "char": "High-Flyin’ Fun!", "prop": "1:9 packs", "debut": "", "auto": "", "type": "Base", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2023-chrome-sc-5-high-flyin-fun-base.jpg"}, {"year": 2023, "set": "Chrome", "num": "SC-8", "subset": "Stitch in Costume", "char": "Under the Sea", "prop": "1:9 packs", "debut": "", "auto": "", "type": "Base", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2023-chrome-sc-8-under-the-sea-base.jpg"}, {"year": 2023, "set": "Chrome", "num": "SC-9", "subset": "Stitch in Costume", "char": "All Hail The King!", "prop": "1:9 packs", "debut": "", "auto": "", "type": "/50", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2023-chrome-sc-9-all-hail-the-king-50.jpg"}, {"year": 2026, "set": "Neon", "num": "MCR-1", "subset": "Magic Carpet Ride", "char": "Magic Carpet", "prop": "", "debut": "", "auto": "", "type": "Base", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-neon-mcr-1-magic-carpet-base.jpg"}, {"year": 2025, "set": "Chrome", "num": "71", "subset": "Base card", "char": "Tramp", "prop": "", "debut": "", "auto": "", "type": "/5", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2025-chrome-71-tramp-5.jpg"}, {"year": 2025, "set": "Chrome", "num": "152", "subset": "Base card", "char": "Violet Parr", "prop": "", "debut": "", "auto": "", "type": "/5", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2025-chrome-152-violet-parr-5.jpg"}, {"year": 2025, "set": "Chrome", "num": "153", "subset": "Base card", "char": "Jack-Jack Parr", "prop": "", "debut": "", "auto": "", "type": "/5", "qty": 1, "iv": true, "bookend": false, "slab": "", "photo": "photos/2025-chrome-153-jack-jack-parr-5-iv.jpg"}, {"year": 2025, "set": "Chrome", "num": "DI-12", "subset": "Disney Icons", "char": "Princess Aurora", "prop": "", "debut": "", "auto": "", "type": "/28", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2025-chrome-di-12-princess-aurora-28.jpg"}, {"year": 2025, "set": "Chrome", "num": "26", "subset": "Base card", "char": "Chip", "prop": "", "debut": "", "auto": "", "type": "/50", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2025-chrome-26-chip-50.jpg"}, {"year": 2025, "set": "Chrome", "num": "63", "subset": "Base card", "char": "Ariel (Live Action)", "prop": "", "debut": "", "auto": "", "type": "/50", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2025-chrome-63-ariel-live-action-50.jpg"}, {"year": 2025, "set": "Chrome", "num": "163", "subset": "Base card", "char": "Luisa", "prop": "", "debut": "", "auto": "", "type": "/50", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2025-chrome-163-luisa-50.jpg"}, {"year": 2025, "set": "Chrome", "num": "109", "subset": "Base card", "char": "Kaa", "prop": "", "debut": "", "auto": "", "type": "/75", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2025-chrome-109-kaa-75.jpg"}, {"year": 2025, "set": "Chrome", "num": "131", "subset": "Base card", "char": "Gaston (Live Action)", "prop": "", "debut": "", "auto": "", "type": "/75", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2025-chrome-131-gaston-live-action-75.jpg"}, {"year": 2025, "set": "Chrome", "num": "69", "subset": "Base card", "char": "EVE", "prop": "", "debut": "", "auto": "", "type": "/75", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2025-chrome-69-eve-75.jpg"}, {"year": 2025, "set": "Chrome", "num": "75", "subset": "Base card", "char": "Cinderella", "prop": "", "debut": "", "auto": "", "type": "/99", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2025-chrome-75-cinderella-99.jpg"}, {"year": 2025, "set": "Chrome", "num": "35", "subset": "Base card", "char": "Powerline", "prop": "", "debut": "", "auto": "", "type": "/99", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2025-chrome-35-powerline-99.jpg"}, {"year": 2025, "set": "Chrome", "num": "171", "subset": "Base card", "char": "Flash", "prop": "", "debut": "", "auto": "", "type": "/99", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2025-chrome-171-flash-99.jpg"}, {"year": 2025, "set": "Chrome", "num": "9", "subset": "Base card", "char": "Hiro Hamada", "prop": "", "debut": "", "auto": "", "type": "/99", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2025-chrome-9-hiro-hamada-99.jpg"}, {"year": 2025, "set": "Chrome", "num": "163", "subset": "Base card", "char": "Luisa", "prop": "", "debut": "", "auto": "", "type": "/99", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2025-chrome-163-luisa-99.jpg"}, {"year": 2025, "set": "Chrome", "num": "150", "subset": "Base card", "char": "Mr. Incredible", "prop": "", "debut": "", "auto": "", "type": "/150", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2025-chrome-150-mr-incredible-150.jpg"}, {"year": 2025, "set": "Chrome", "num": "29", "subset": "Base card", "char": "Izzy Hawthorne", "prop": "", "debut": "", "auto": "", "type": "/199", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2025-chrome-29-izzy-hawthorne-199.jpg"}, {"year": 2025, "set": "Chrome", "num": "190", "subset": "Base card", "char": "Sorcerer's Apprentice Mickey", "prop": "", "debut": "", "auto": "", "type": "/101", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2025-chrome-190-sorcerer-s-apprentice-mickey-101.jpg"}, {"year": 2025, "set": "Chrome", "num": "23", "subset": "Base card", "char": "Bucky the Squirrel", "prop": "", "debut": "", "auto": "", "type": "/250", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2025-chrome-23-bucky-the-squirrel-250.jpg"}, {"year": 2025, "set": "Chrome", "num": "89", "subset": "Base card", "char": "Woody", "prop": "", "debut": "", "auto": "", "type": "/250", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2025-chrome-89-woody-250.jpg"}, {"year": 2025, "set": "Chrome", "num": "54", "subset": "Base card", "char": "Doc Hudson", "prop": "", "debut": "", "auto": "", "type": "/299", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2025-chrome-54-doc-hudson-299.jpg"}, {"year": 2025, "set": "Chrome", "num": "174", "subset": "Base card", "char": "Russell", "prop": "", "debut": "", "auto": "", "type": "/299", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2025-chrome-174-russell-299.jpg"}, {"year": 2025, "set": "Chrome", "num": "CM-7", "subset": "Casa Madrigal (Hobby Exclusive)", "char": "Camilo", "prop": "", "debut": "", "auto": "", "type": "/5", "qty": 1, "iv": false, "bookend": true, "slab": "", "photo": "photos/2025-chrome-cm-7-camilo-5.jpg"}, {"year": 2025, "set": "Chrome", "num": "CM-7", "subset": "Casa Madrigal (Hobby Exclusive)", "char": "Camilo", "prop": "", "debut": "", "auto": "", "type": "/25", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2025-chrome-cm-7-camilo-25.jpg"}, {"year": 2025, "set": "Chrome", "num": "181", "subset": "Base card", "char": "Luca Paguro", "prop": "", "debut": "", "auto": "", "type": "/265", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2025-chrome-181-luca-paguro-265.jpg"}, {"year": 2026, "set": "Neon", "num": "CNA-KR", "subset": "Chrome Neon Etch Autographs", "char": "Minnie Mouse", "prop": "Mickey & Friends | Signed by Kaitlyn Robrock", "debut": "", "auto": "Y", "type": "/5", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-neon-cna-kr-minnie-mouse-5.jpg"}, {"year": 2026, "set": "Neon", "num": "CNA-TAN", "subset": "Chrome Neon Etch Autographs", "char": "Donald Duck", "prop": "Mickey & Friends | Signed by Tony Anselmo", "debut": "", "auto": "Y", "type": "/5", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-neon-cna-tan-donald-duck-5.jpg"}, {"year": 2026, "set": "Neon", "num": "134", "subset": "Base Cards", "char": "Goliath", "prop": "Gargoyles", "debut": "", "auto": "", "type": "/5", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-neon-134-goliath-5.jpg"}, {"year": 2026, "set": "Neon", "num": "CNA-SB", "subset": "Chrome Neon Etch Autographs", "char": "Mirabel", "prop": "Encanto | Signed by Stephanie Beatriz", "debut": "", "auto": "Y", "type": "/25", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-neon-cna-sb-mirabel-25.jpg"}, {"year": 2026, "set": "Neon", "num": "CNE-166", "subset": "Chrome Neon Etch", "char": "Sadness", "prop": "Inside Out", "debut": "", "auto": "", "type": "/25", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-neon-cne-166-sadness-25.jpg"}, {"year": 2026, "set": "Neon", "num": "CNE-31", "subset": "Chrome Neon Etch", "char": "Buzz Lightyear", "prop": "Toy Story", "debut": "", "auto": "", "type": "/25", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-neon-cne-31-buzz-lightyear-25.jpg"}, {"year": 2026, "set": "Neon", "num": "TNA-TA", "subset": "Topps Neon Autographs PETG", "char": "Buzz Lightyear", "prop": "Toy Story | Signed by Tim Allen", "debut": "", "auto": "Y", "type": "/50", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-neon-tna-ta-buzz-lightyear-50.jpg"}, {"year": 2026, "set": "Neon", "num": "32", "subset": "Base Cards", "char": "Woody", "prop": "Toy Story", "debut": "", "auto": "", "type": "/50", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-neon-32-woody-50.jpg"}, {"year": 2026, "set": "Neon", "num": "CNE-196", "subset": "Chrome Neon Etch", "char": "Donald Duck", "prop": "Mickey & Friends", "debut": "", "auto": "", "type": "/50", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-neon-cne-196-donald-duck-50.jpg"}, {"year": 2026, "set": "Neon", "num": "31", "subset": "Base Cards", "char": "Buzz Lightyear", "prop": "Toy Story", "debut": "", "auto": "", "type": "/99", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-neon-31-buzz-lightyear-99.jpg"}, {"year": 2026, "set": "Neon", "num": "MM-CC", "subset": "Comic Cuts & Money Bin", "char": "Mickey Mouse", "prop": "Mickey & Friends | Comic Cuts", "debut": "", "auto": "", "type": "1/1", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-neon-mm-cc-mickey-mouse-1of1.jpg"}, {"year": 2026, "set": "Neon", "num": "AGM-2", "subset": "A Goofy Movie", "char": "Pete", "prop": "A Goofy Movie", "debut": "", "auto": "", "type": "/10", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-neon-agm-2-pete-10.jpg"}, {"year": 2026, "set": "Neon", "num": "AGMA-FW", "subset": "A Goofy Movie Autograph Variation", "char": "Bigfoot", "prop": "A Goofy Movie | Signed by Frank Welker", "debut": "", "auto": "Y", "type": "/50", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-neon-agma-fw-bigfoot-50.jpg"}, {"year": 2026, "set": "Neon", "num": "EM-1", "subset": "Epic Mickey", "char": "Mickey Mouse", "prop": "Epic Mickey", "debut": "", "auto": "", "type": "/5", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-neon-em-1-mickey-mouse-5.jpg"}, {"year": 2026, "set": "Neon", "num": "EM-5", "subset": "Epic Mickey", "char": "Oswald the Lucky Rabbit", "prop": "Epic Mickey", "debut": "", "auto": "", "type": "/10", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-neon-em-5-oswald-the-lucky-rabbit-10.jpg"}, {"year": 2026, "set": "Neon", "num": "EM-10", "subset": "Epic Mickey", "char": "Steamboat Willie", "prop": "Epic Mickey", "debut": "", "auto": "", "type": "/25", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-neon-em-10-steamboat-willie-25.jpg"}, {"year": 2026, "set": "Neon", "num": "EM-3", "subset": "Epic Mickey", "char": "Clarabelle Cow", "prop": "Epic Mickey", "debut": "", "auto": "", "type": "/50", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-neon-em-3-clarabelle-cow-50.jpg"}, {"year": 2026, "set": "Neon", "num": "EM-10", "subset": "Epic Mickey", "char": "Steamboat Willie", "prop": "Epic Mickey", "debut": "", "auto": "", "type": "/50", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-neon-em-10-steamboat-willie-50.jpg"}, {"year": 2026, "set": "Neon", "num": "EM-21", "subset": "Epic Mickey", "char": "Tanker Beetleworx", "prop": "Epic Mickey", "debut": "", "auto": "", "type": "/50", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-neon-em-21-tanker-beetleworx-50.jpg"}, {"year": 2026, "set": "Neon", "num": "EM-24", "subset": "Epic Mickey", "char": "Clock Tower", "prop": "Epic Mickey", "debut": "", "auto": "", "type": "/50", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-neon-em-24-clock-tower-50.jpg"}, {"year": 2026, "set": "Neon", "num": "44", "subset": "Base Cards", "char": "Joe Gardner", "prop": "Soul", "debut": "", "auto": "", "type": "/15", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-neon-44-joe-gardner-15.jpg"}, {"year": 2026, "set": "Neon", "num": "102", "subset": "Base Cards", "char": "Goofy", "prop": "A Goofy Movie", "debut": "", "auto": "", "type": "/15", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-neon-102-goofy-15.jpg"}, {"year": 2026, "set": "Neon", "num": "57", "subset": "Base Cards", "char": "Mirage", "prop": "The Incredibles", "debut": "", "auto": "", "type": "/15", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-neon-57-mirage-15.jpg"}, {"year": 2026, "set": "Neon", "num": "55", "subset": "Base Cards", "char": "Violet Parr", "prop": "The Incredibles", "debut": "", "auto": "", "type": "/25", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-neon-55-violet-parr-25.jpg"}, {"year": 2026, "set": "Neon", "num": "CNE-31", "subset": "Chrome Neon Etch", "char": "Buzz Lightyear", "prop": "Toy Story", "debut": "", "auto": "", "type": "/50", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-neon-cne-31-buzz-lightyear-50.jpg"}, {"year": 2026, "set": "Neon", "num": "196", "subset": "Base Cards", "char": "Donald Duck", "prop": "Mickey & Friends", "debut": "", "auto": "", "type": "/50", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-neon-196-donald-duck-50.jpg"}, {"year": 2026, "set": "Neon", "num": "CNE-31", "subset": "Chrome Neon Etch", "char": "Buzz Lightyear", "prop": "Toy Story", "debut": "", "auto": "", "type": "/99", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-neon-cne-31-buzz-lightyear-99.jpg"}, {"year": 2026, "set": "Neon", "num": "32", "subset": "Base Cards", "char": "Woody", "prop": "Toy Story", "debut": "", "auto": "", "type": "/99", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-neon-32-woody-99.jpg"}, {"year": 2026, "set": "Neon", "num": "199", "subset": "Base Cards", "char": "Minnie Mouse", "prop": "Mickey & Friends", "debut": "", "auto": "", "type": "/150", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-neon-199-minnie-mouse-150.jpg"}, {"year": 2026, "set": "Neon", "num": "197", "subset": "Base Cards", "char": "Daisy Duck", "prop": "Mickey & Friends", "debut": "", "auto": "", "type": "/199", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-neon-197-daisy-duck-199.jpg"}, {"year": 2026, "set": "Neon", "num": "CNE-196", "subset": "Chrome Neon Etch", "char": "Donald Duck", "prop": "Mickey & Friends", "debut": "", "auto": "", "type": "/199", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-neon-cne-196-donald-duck-199.jpg"}, {"year": 2026, "set": "Chrome", "num": "QD-1", "subset": "Disney Chrome Facsimile Quad Autographs", "char": "Mickey Mouse, Minnie Mouse, Goofy, Pluto", "prop": "", "debut": "", "auto": "Y", "type": "/10", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-qd-1-mickey-mouse-minnie-mouse-goofy-pluto-10.jpg"}, {"year": 2026, "set": "Chrome", "num": "FA-12", "subset": "Disney Chrome Facsimile Autographs", "char": "Minnie Mouse", "prop": "", "debut": "", "auto": "Y", "type": "/28", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-fa-12-minnie-mouse-28.jpg"}, {"year": 2026, "set": "Chrome", "num": "FA-6", "subset": "Disney Chrome Facsimile Autographs", "char": "Miguel", "prop": "", "debut": "", "auto": "Y", "type": "/28", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-fa-6-miguel-28.jpg"}, {"year": 2026, "set": "Chrome", "num": "FA-13", "subset": "Disney Chrome Facsimile Autographs", "char": "Troy Bolton", "prop": "", "debut": "", "auto": "Y", "type": "/10", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-fa-13-troy-bolton-10.jpg"}, {"year": 2026, "set": "Chrome", "num": "AA-CS", "subset": "Authentic Autographs", "char": "Chris Sanders", "prop": "Stitch", "debut": "Lilo & Stitch", "auto": "Y", "type": "Base", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-aa-cs-chris-sanders-base.jpg"}, {"year": 2026, "set": "Chrome", "num": "AA-KM", "subset": "Authentic Autographs", "char": "Kelly Macdonald", "prop": "Merida", "debut": "Brave", "auto": "Y", "type": "Base", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-aa-km-kelly-macdonald-base.jpg"}, {"year": 2026, "set": "Chrome", "num": "AA-MB", "subset": "Authentic Autographs", "char": "Mel Brooks", "prop": "Melephant Brooks", "debut": "Toy Story 4", "auto": "Y", "type": "1/1", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-aa-mb-mel-brooks-1of1.jpg"}, {"year": 2026, "set": "Chrome", "num": "AA-IM", "subset": "Authentic Autographs", "char": "Idina Menzel", "prop": "Elsa", "debut": "Frozen", "auto": "Y", "type": "/10", "qty": 1, "iv": false, "bookend": true, "slab": "", "photo": "photos/2026-chrome-aa-im-idina-menzel-10.jpg"}, {"year": 2026, "set": "Chrome", "num": "AA-RW", "subset": "Authentic Autographs", "char": "Richard White", "prop": "Gaston", "debut": "Beauty and the Beast", "auto": "Y", "type": "/50", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-aa-rw-richard-white-50.jpg"}, {"year": 2026, "set": "Chrome", "num": "AA-SB", "subset": "Authentic Autographs", "char": "Stephanie Beatriz", "prop": "Mirabel", "debut": "Encanto", "auto": "Y", "type": "/50", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-aa-sb-stephanie-beatriz-50.jpg"}, {"year": 2026, "set": "Chrome", "num": "99", "subset": "Base card", "char": "Donald Duck", "prop": "The Three Caballeros", "debut": "", "auto": "", "type": "/10", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-99-donald-duck-10.jpg"}, {"year": 2026, "set": "Sapphire", "num": "169", "subset": "Base Cards", "char": "Anna", "prop": "Frozen II", "debut": "", "auto": "", "type": "/25", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-sapphire-169-anna-25.jpg"}, {"year": 2026, "set": "Sapphire", "num": "188", "subset": "Base Cards", "char": "Rapunzel", "prop": "Tangled", "debut": "", "auto": "", "type": "/25", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-sapphire-188-rapunzel-25.jpg"}, {"year": 2026, "set": "Sapphire", "num": "155", "subset": "Base Cards", "char": "Captain Gantu", "prop": "Lilo & Stitch", "debut": "", "auto": "", "type": "/30", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-sapphire-155-captain-gantu-30.jpg"}, {"year": 2026, "set": "Sapphire", "num": "85", "subset": "Base Cards", "char": "Dumbo", "prop": "Dumbo", "debut": "", "auto": "", "type": "/50", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-sapphire-85-dumbo-50.jpg"}, {"year": 2026, "set": "Sapphire", "num": "91", "subset": "Base Cards", "char": "Crush", "prop": "Finding Nemo", "debut": "", "auto": "", "type": "/50", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-sapphire-91-crush-50.jpg"}, {"year": 2026, "set": "Sapphire", "num": "175", "subset": "Base Cards", "char": "Disgust", "prop": "Inside Out", "debut": "", "auto": "", "type": "/50", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-sapphire-175-disgust-50.jpg"}, {"year": 2025, "set": "Chrome", "num": "MLBH-3", "subset": "Mickey and Friends MLB Home Jersey Set", "char": "Mickey Mouse", "prop": "San Francisco Giants®", "debut": "", "auto": "", "type": "Base", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2025-chrome-mlbh-3-mickey-mouse-base.jpg"}, {"year": 2025, "set": "Chrome", "num": "MLBA-8", "subset": "Mickey and Friends MLB Away Jersey Set", "char": "Mickey Mouse", "prop": "Houston Astros®", "debut": "", "auto": "", "type": "Base", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2025-chrome-mlba-8-mickey-mouse-base.jpg"}, {"year": 2025, "set": "Chrome", "num": "MLBH-22", "subset": "Mickey and Friends MLB Home Jersey Set", "char": "Goofy", "prop": "New York Mets®", "debut": "", "auto": "", "type": "Base", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2025-chrome-mlbh-22-goofy-base.jpg"}, {"year": 2026, "set": "Chrome", "num": "MLBH-31", "subset": "Mickey And Friends Mlb Home Jersey Set", "char": "Goofy", "prop": "Los Angeles Dodgers®", "debut": "NL West", "auto": "", "type": "Base", "qty": 2, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-mlbh-31-goofy-base.jpg"}, {"year": 2026, "set": "Chrome", "num": "MLBH-34", "subset": "Mickey And Friends Mlb Home Jersey Set", "char": "Goofy", "prop": "Arizona Diamondbacks®", "debut": "NL West", "auto": "", "type": "Base", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-mlbh-34-goofy-base.jpg"}, {"year": 2026, "set": "Chrome", "num": "MLBH-40", "subset": "Mickey And Friends Mlb Home Jersey Set", "char": "Goofy", "prop": "Texas Rangers®", "debut": "AL West", "auto": "", "type": "/10", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-mlbh-40-goofy-10.jpg"}, {"year": 2026, "set": "Chrome", "num": "MLBH-41", "subset": "Mickey And Friends Mlb Home Jersey Set", "char": "Mickey Mouse", "prop": "Cleveland Guardians®", "debut": "AL Central", "auto": "", "type": "/5", "qty": 1, "iv": false, "bookend": true, "slab": "", "photo": "photos/2026-chrome-mlbh-41-mickey-mouse-5.jpg"}, {"year": 2026, "set": "Chrome", "num": "MLBH-41", "subset": "Mickey And Friends Mlb Home Jersey Set", "char": "Mickey Mouse", "prop": "Cleveland Guardians®", "debut": "AL Central", "auto": "", "type": "Base", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-mlbh-41-mickey-mouse-base.jpg"}, {"year": 2026, "set": "Chrome", "num": "MLBH-45", "subset": "Mickey And Friends Mlb Home Jersey Set", "char": "Mickey Mouse", "prop": "Minnesota Twins®", "debut": "AL Central", "auto": "", "type": "Base", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-mlbh-45-mickey-mouse-base.jpg"}, {"year": 2026, "set": "Chrome", "num": "MLBH-46", "subset": "Mickey And Friends Mlb Home Jersey Set", "char": "Mickey Mouse", "prop": "St. Louis Cardinals®", "debut": "NL Central", "auto": "", "type": "Base", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-mlbh-46-mickey-mouse-base.jpg"}, {"year": 2026, "set": "Chrome", "num": "MLBH-51", "subset": "Mickey And Friends Mlb Home Jersey Set", "char": "Donald Duck", "prop": "Atlanta Braves™", "debut": "NL East", "auto": "", "type": "Base", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-mlbh-51-donald-duck-base.jpg"}, {"year": 2026, "set": "Chrome", "num": "MLBH-59", "subset": "Mickey And Friends Mlb Home Jersey Set", "char": "Donald Duck", "prop": "Baltimore Orioles®", "debut": "AL East", "auto": "", "type": "1/1", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-mlbh-59-donald-duck-1of1.jpg"}, {"year": 2026, "set": "Sapphire", "num": "MLBH-59", "subset": "Mickey & Friends MLB Home Jersey", "char": "Donald Duck", "prop": "Baltimore Orioles® (AL East)", "debut": "", "auto": "", "type": "Base", "qty": 1, "iv": false, "bookend": false, "slab": "ACE 10", "photo": "photos/2026-sapphire-mlbh-59-donald-duck-base.jpg"}, {"year": 2026, "set": "Chrome", "num": "WP-2", "subset": "Winnie the Pooh 100th Anniversary", "char": "Tigger", "prop": "", "debut": "", "auto": "", "type": "Base", "qty": 1, "iv": false, "bookend": false, "slab": "ACE 10", "photo": "photos/2026-chrome-wp-2-tigger-base.jpg"}, {"year": 2026, "set": "Chrome", "num": "85", "subset": "Base card", "char": "Dumbo", "prop": "Dumbo", "debut": "", "auto": "", "type": "Base", "qty": 1, "iv": true, "bookend": false, "slab": "", "photo": "photos/2026-chrome-85-dumbo-base-iv.jpg"}, {"year": 2026, "set": "Chrome", "num": "100", "subset": "Base card", "char": "Winnie the Pooh", "prop": "Winnie the Pooh", "debut": "", "auto": "", "type": "Base", "qty": 1, "iv": true, "bookend": false, "slab": "", "photo": "photos/2026-chrome-100-winnie-the-pooh-base-iv.jpg"}, {"year": 2026, "set": "Chrome", "num": "171", "subset": "Base card", "char": "Joy", "prop": "Inside Out", "debut": "", "auto": "", "type": "1/1", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-171-joy-1of1.jpg"}, {"year": 2026, "set": "Chrome", "num": "102", "subset": "Base card", "char": "Eeyore", "prop": "Winnie the Pooh", "debut": "", "auto": "", "type": "/5", "qty": 1, "iv": false, "bookend": true, "slab": "", "photo": "photos/2026-chrome-102-eeyore-5.jpg"}, {"year": 2026, "set": "Chrome", "num": "181", "subset": "Base card", "char": "Gus", "prop": "Cinderella", "debut": "", "auto": "", "type": "/10", "qty": 1, "iv": false, "bookend": true, "slab": "", "photo": "photos/2026-chrome-181-gus-10.jpg"}, {"year": 2026, "set": "Chrome", "num": "131", "subset": "Base card", "char": "Ling", "prop": "Mulan", "debut": "", "auto": "", "type": "/15", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-131-ling-15.jpg"}, {"year": 2026, "set": "Chrome", "num": "78", "subset": "Base card", "char": "Caterpillar", "prop": "Alice in Wonderland", "debut": "", "auto": "", "type": "/25", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-78-caterpillar-25.jpg"}, {"year": 2026, "set": "Chrome", "num": "52", "subset": "Base card", "char": "Goofy", "prop": "Mickey & Friends", "debut": "", "auto": "", "type": "/25", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-52-goofy-25.jpg"}, {"year": 2026, "set": "Chrome", "num": "54", "subset": "Base card", "char": "Daisy Duck", "prop": "Mickey & Friends", "debut": "", "auto": "", "type": "/25", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-54-daisy-duck-25.jpg"}, {"year": 2026, "set": "Chrome", "num": "86", "subset": "Base card", "char": "Timothy Q. Mouse", "prop": "Dumbo", "debut": "", "auto": "", "type": "/28", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-86-timothy-q-mouse-28.jpg"}, {"year": 2026, "set": "Chrome", "num": "104", "subset": "Base card", "char": "Owl", "prop": "Winnie the Pooh", "debut": "", "auto": "", "type": "/28", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-104-owl-28.jpg"}, {"year": 2026, "set": "Chrome", "num": "152", "subset": "Base card", "char": "David Kawena", "prop": "Lilo & Stitch", "debut": "", "auto": "", "type": "/28", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-152-david-kawena-28.jpg"}, {"year": 2026, "set": "Chrome", "num": "97", "subset": "Base card", "char": "José Carioca", "prop": "The Three Caballeros", "debut": "", "auto": "", "type": "/30", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-97-jos-carioca-30.jpg"}, {"year": 2026, "set": "Chrome", "num": "156", "subset": "Base card", "char": "Cobra Bubbles", "prop": "Lilo & Stitch", "debut": "", "auto": "", "type": "/30", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-156-cobra-bubbles-30.jpg"}, {"year": 2026, "set": "Chrome", "num": "72", "subset": "Base card", "char": "Dr. Fuzzby", "prop": "Zootopia 2", "debut": "Y", "auto": "", "type": "/50", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-72-dr-fuzzby-50.jpg"}, {"year": 2026, "set": "Chrome", "num": "84", "subset": "Base card", "char": "Jafar", "prop": "Aladdin", "debut": "", "auto": "", "type": "/50", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-84-jafar-50.jpg"}, {"year": 2026, "set": "Chrome", "num": "1", "subset": "Base card", "char": "Snow White", "prop": "Snow White and the Seven Dwarfs", "debut": "", "auto": "", "type": "/50", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-1-snow-white-50.jpg"}, {"year": 2026, "set": "Chrome", "num": "51", "subset": "Base card", "char": "Minnie Mouse", "prop": "Mickey & Friends", "debut": "", "auto": "", "type": "/50", "qty": 1, "iv": false, "bookend": true, "slab": "", "photo": "photos/2026-chrome-51-minnie-mouse-50.jpg"}, {"year": 2026, "set": "Chrome", "num": "118", "subset": "Base card", "char": "Scrooge McDuck", "prop": "Ducktales", "debut": "", "auto": "", "type": "/50", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-118-scrooge-mcduck-50.jpg"}, {"year": 2026, "set": "Chrome", "num": "192", "subset": "Base card", "char": "Forky", "prop": "Toy Story 4", "debut": "", "auto": "", "type": "/50", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-192-forky-50.jpg"}, {"year": 2026, "set": "Chrome", "num": "98", "subset": "Base card", "char": "Panchito", "prop": "The Three Caballeros", "debut": "", "auto": "", "type": "/50", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-98-panchito-50.jpg"}, {"year": 2026, "set": "Chrome", "num": "141", "subset": "Base card", "char": "Glordon", "prop": "Elio", "debut": "", "auto": "", "type": "/50", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-141-glordon-50.jpg"}, {"year": 2026, "set": "Chrome", "num": "148", "subset": "Base card", "char": "Ares", "prop": "Tron: Ares", "debut": "Y", "auto": "", "type": "/50", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-148-ares-50.jpg"}, {"year": 2026, "set": "Chrome", "num": "UK-2", "subset": "Mickey and Friends Ukiyo-e", "char": "Donald Duck", "prop": "", "debut": "", "auto": "", "type": "Base", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-uk-2-donald-duck-base.jpg"}, {"year": 2026, "set": "Chrome", "num": "UK-3", "subset": "Mickey and Friends Ukiyo-e", "char": "Daisy Duck", "prop": "", "debut": "", "auto": "", "type": "Base", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-uk-3-daisy-duck-base.jpg"}, {"year": 2026, "set": "Chrome", "num": "UK-4", "subset": "Mickey and Friends Ukiyo-e", "char": "Pete", "prop": "", "debut": "", "auto": "", "type": "Base", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-uk-4-pete-base.jpg"}, {"year": 2026, "set": "Chrome", "num": "UK-5", "subset": "Mickey and Friends Ukiyo-e", "char": "Minnie Mouse", "prop": "", "debut": "", "auto": "", "type": "Base", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-uk-5-minnie-mouse-base.jpg"}, {"year": 2026, "set": "Chrome", "num": "UK-6", "subset": "Mickey and Friends Ukiyo-e", "char": "Pluto", "prop": "", "debut": "", "auto": "", "type": "/5", "qty": 1, "iv": false, "bookend": true, "slab": "", "photo": "photos/2026-chrome-uk-6-pluto-5.jpg"}, {"year": 2026, "set": "Chrome", "num": "UK-7", "subset": "Mickey and Friends Ukiyo-e", "char": "Chip & Dale", "prop": "", "debut": "", "auto": "", "type": "Base", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-uk-7-chip-dale-base.jpg"}, {"year": 2026, "set": "Chrome", "num": "UK-8", "subset": "Mickey and Friends Ukiyo-e", "char": "Clarabelle", "prop": "", "debut": "", "auto": "", "type": "Base", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-uk-8-clarabelle-base.jpg"}, {"year": 2026, "set": "Chrome", "num": "UK-9", "subset": "Mickey and Friends Ukiyo-e", "char": "Horace", "prop": "", "debut": "", "auto": "", "type": "Base", "qty": 3, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-uk-9-horace-base.jpg"}, {"year": 2026, "set": "Chrome", "num": "UK-10", "subset": "Mickey and Friends Ukiyo-e", "char": "Goofy", "prop": "", "debut": "", "auto": "", "type": "Base", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-uk-10-goofy-base.jpg"}, {"year": 2026, "set": "Chrome", "num": "AD-1", "subset": "Art of Disney", "char": "Winnie the Pooh", "prop": "100 YEARS", "debut": "", "auto": "", "type": "Base", "qty": 2, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-ad-1-winnie-the-pooh-base.jpg"}, {"year": 2026, "set": "Chrome", "num": "AD-2", "subset": "Art of Disney", "char": "Dumbo", "prop": "85 YEARS", "debut": "", "auto": "", "type": "Base", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-ad-2-dumbo-base.jpg"}, {"year": 2026, "set": "Chrome", "num": "AD-3", "subset": "Art of Disney", "char": "Alice in Wonderland", "prop": "75 YEARS", "debut": "", "auto": "", "type": "Base", "qty": 3, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-ad-3-alice-in-wonderland-base.jpg"}, {"year": 2026, "set": "Chrome", "num": "AD-4", "subset": "Art of Disney", "char": "One Hundred and One Dalmatians", "prop": "65 YEARS", "debut": "", "auto": "", "type": "Base", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-ad-4-one-hundred-and-one-dalmatians-base.jpg"}, {"year": 2026, "set": "Chrome", "num": "AD-5", "subset": "Art of Disney", "char": "Fox and the Hound", "prop": "45 YEARS", "debut": "", "auto": "", "type": "Base", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-ad-5-fox-and-the-hound-base.jpg"}, {"year": 2026, "set": "Chrome", "num": "AD-6", "subset": "Art of Disney", "char": "Beauty and the Beast", "prop": "35 YEARS", "debut": "", "auto": "", "type": "Base", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-ad-6-beauty-and-the-beast-base.jpg"}, {"year": 2026, "set": "Chrome", "num": "AD-7", "subset": "Art of Disney", "char": "Darkwing Duck", "prop": "35 YEARS", "debut": "", "auto": "", "type": "Base", "qty": 2, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-ad-7-darkwing-duck-base.jpg"}, {"year": 2026, "set": "Chrome", "num": "AD-8", "subset": "Art of Disney", "char": "Hunchback of Notre Dame", "prop": "30 YEARS", "debut": "", "auto": "", "type": "Base", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-ad-8-hunchback-of-notre-dame-base.jpg"}, {"year": 2026, "set": "Chrome", "num": "AD-9", "subset": "Art of Disney", "char": "Zootopia", "prop": "10 YEARS", "debut": "", "auto": "", "type": "Base", "qty": 2, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-ad-9-zootopia-base.jpg"}, {"year": 2026, "set": "Chrome", "num": "AD-10", "subset": "Art of Disney", "char": "Moana", "prop": "10 YEARS", "debut": "", "auto": "", "type": "Base", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-ad-10-moana-base.jpg"}, {"year": 2026, "set": "Chrome", "num": "R-1", "subset": "Disney Reflections", "char": "Genie and Aladdin", "prop": "Aladdin", "debut": "", "auto": "", "type": "Base", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-r-1-genie-and-aladdin-base.jpg"}, {"year": 2026, "set": "Chrome", "num": "R-2", "subset": "Disney Reflections", "char": "Simba and Mufasa", "prop": "The Lion King", "debut": "", "auto": "", "type": "Base", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-r-2-simba-and-mufasa-base.jpg"}, {"year": 2026, "set": "Chrome", "num": "R-3", "subset": "Disney Reflections", "char": "Mulan", "prop": "Mulan", "debut": "", "auto": "", "type": "Base", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-r-3-mulan-base.jpg"}, {"year": 2026, "set": "Chrome", "num": "R-4", "subset": "Disney Reflections", "char": "Alice and The Doorknob", "prop": "Alice in Wonderland", "debut": "", "auto": "", "type": "Base", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-r-4-alice-and-the-doorknob-base.jpg"}, {"year": 2026, "set": "Chrome", "num": "R-5", "subset": "Disney Reflections", "char": "Darkwing Duck and Negaduck", "prop": "Darkwing Duck", "debut": "", "auto": "", "type": "Base", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-r-5-darkwing-duck-and-negaduck-base.jpg"}, {"year": 2026, "set": "Chrome", "num": "WP-1", "subset": "Winnie the Pooh 100th Anniversary", "char": "Winnie the Pooh", "prop": "", "debut": "", "auto": "", "type": "/100", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-wp-1-winnie-the-pooh-100.jpg"}, {"year": 2026, "set": "Chrome", "num": "WP-2", "subset": "Winnie the Pooh 100th Anniversary", "char": "Tigger", "prop": "", "debut": "", "auto": "", "type": "/100", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-wp-2-tigger-100.jpg"}, {"year": 2026, "set": "Chrome", "num": "WP-6", "subset": "Winnie the Pooh 100th Anniversary", "char": "Rabbit", "prop": "", "debut": "", "auto": "", "type": "/100", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-wp-6-rabbit-100.jpg"}, {"year": 2026, "set": "Chrome", "num": "WP-7", "subset": "Winnie the Pooh 100th Anniversary", "char": "Owl", "prop": "", "debut": "", "auto": "", "type": "/100", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-wp-7-owl-100.jpg"}, {"year": 2026, "set": "Chrome", "num": "WP-8", "subset": "Winnie the Pooh 100th Anniversary", "char": "Roo", "prop": "", "debut": "", "auto": "", "type": "/100", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-wp-8-roo-100.jpg"}, {"year": 2025, "set": "Chrome", "num": "R-3", "subset": "Disney Reflections (Hobby Exclusive)", "char": "Mickey Mouse and Minnie Mouse", "prop": "", "debut": "", "auto": "", "type": "Base", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2025-chrome-r-3-mickey-mouse-and-minnie-mouse-base.jpg"}, {"year": 2026, "set": "Chrome", "num": "50", "subset": "Base card", "char": "Mickey Mouse", "prop": "Mickey & Friends", "debut": "", "auto": "", "type": "Base", "qty": 8, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-50-mickey-mouse-base.jpg"}, {"year": 2026, "set": "Chrome", "num": "50", "subset": "Base card", "char": "Mickey Mouse", "prop": "Mickey & Friends", "debut": "", "auto": "", "type": "/99", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-50-mickey-mouse-99.jpg"}, {"year": 2026, "set": "Chrome", "num": "50", "subset": "Base card", "char": "Mickey Mouse", "prop": "Mickey & Friends", "debut": "", "auto": "", "type": "/225", "qty": 2, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-50-mickey-mouse-225.jpg"}, {"year": 2026, "set": "Chrome", "num": "50", "subset": "Base card", "char": "Mickey Mouse", "prop": "Mickey & Friends", "debut": "", "auto": "", "type": "/399", "qty": 2, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-50-mickey-mouse-399.jpg"}, {"year": 2026, "set": "Chrome", "num": "50", "subset": "Base card", "char": "Mickey Mouse", "prop": "Mickey & Friends", "debut": "", "auto": "", "type": "X-refractor", "qty": 4, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-50-mickey-mouse-x-refractor.jpg"}, {"year": 2026, "set": "Chrome", "num": "50", "subset": "Base card", "char": "Mickey Mouse", "prop": "Mickey & Friends", "debut": "", "auto": "", "type": "Prism refractor", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2026-chrome-50-mickey-mouse-prism-refractor.jpg"}, {"year": 2025, "set": "Chrome", "num": "DI-1", "subset": "Disney Icons", "char": "Mickey Mouse", "prop": "", "debut": "", "auto": "", "type": "Base", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2025-chrome-di-1-mickey-mouse-base.jpg"}, {"year": 2025, "set": "Chrome", "num": "1", "subset": "Base card", "char": "Mickey Mouse", "prop": "", "debut": "", "auto": "", "type": "Base", "qty": 5, "iv": false, "bookend": false, "slab": "", "photo": "photos/2025-chrome-1-mickey-mouse-base.jpg"}, {"year": 2025, "set": "Chrome", "num": "1", "subset": "Base card", "char": "Mickey Mouse", "prop": "", "debut": "", "auto": "", "type": "/299", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2025-chrome-1-mickey-mouse-299.jpg"}, {"year": 2025, "set": "Chrome", "num": "190", "subset": "Base card", "char": "Sorcerer's Apprentice Mickey", "prop": "", "debut": "", "auto": "", "type": "Base", "qty": 2, "iv": false, "bookend": false, "slab": "", "photo": "photos/2025-chrome-190-sorcerer-s-apprentice-mickey-base.jpg"}, {"year": 2024, "set": "Chrome", "num": "1", "subset": "Base Cards", "char": "Mickey Mouse", "prop": "", "debut": "", "auto": "", "type": "Refractor", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2024-chrome-1-mickey-mouse-refractor.jpg"}, {"year": 2024, "set": "Chrome", "num": "2", "subset": "Base Cards", "char": "Minnie Mouse", "prop": "", "debut": "", "auto": "", "type": "Refractor", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2024-chrome-2-minnie-mouse-refractor.jpg"}, {"year": 2024, "set": "Chrome", "num": "5", "subset": "Base Cards", "char": "Pluto", "prop": "", "debut": "", "auto": "", "type": "Refractor", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2024-chrome-5-pluto-refractor.jpg"}, {"year": 2024, "set": "Chrome", "num": "153", "subset": "Base Cards", "char": "Elsa", "prop": "", "debut": "", "auto": "", "type": "Base", "qty": 1, "iv": false, "bookend": false, "slab": "", "photo": "photos/2024-chrome-153-elsa-base.jpg"}].map(c => ({ ...c, hasPhoto: false }));
+
+  let sortCol = null;
+  let sortAsc = true;
+
+  // Probe each expected photo path in photos/ so only existing images show the View button
+  function detectPhotos() {
+    let checked = 0;
+    cards.forEach((c) => {
+      const tester = new Image();
+      tester.onload = () => {
+        c.hasPhoto = true;
+        checked++;
+        if (checked === cards.length) render();
+      };
+      tester.onerror = () => {
+        c.hasPhoto = false;
+        checked++;
+        if (checked === cards.length) render();
+      };
+      tester.src = c.photo;
+    });
+  }
+
+  function copyFilename(e, path) {
+    e.stopPropagation();
+    const filename = path.replace(/^photos\//, "");
+    navigator.clipboard.writeText(filename).then(() => {
+      const toast = document.getElementById("toast");
+      toast.textContent = "Copied: " + filename;
+      toast.style.display = "block";
+      setTimeout(() => { toast.style.display = "none"; }, 2200);
+    });
+  }
+
+  function sortBy(col) {
+    if (sortCol === col) {
+      sortAsc = !sortAsc;
+    } else {
+      sortCol = col;
+      sortAsc = true;
+    }
+    render();
+  }
+
+  function getBadgeClass(type) {
+    if (type === "1/1") return "badge-one";
+    if (type === "/5" || type === "/10" || type === "/15") return "badge-low";
+    if (type.startsWith("/")) return "badge-numbered";
+    if (type.toLowerCase().includes("refractor")) return "badge-parallel";
+    return "badge-base";
+  }
+
+  function renderAttributes(c) {
+    let tags = [];
+    if (c.auto === "Y") tags.push(`<span class="tag tag-auto">AUTO</span>`);
+    if (c.debut) tags.push(`<span class="tag tag-debut">DEBUT: ${c.debut}</span>`);
+    if (c.iv) tags.push(`<span class="tag tag-iv">IMG VAR</span>`);
+    if (c.bookend) tags.push(`<span class="tag tag-bookend">BOOKEND</span>`);
+    if (c.slab) tags.push(`<span class="tag tag-slab">${c.slab}</span>`);
+    return tags.length ? tags.join("") : `<span class="no-photo">—</span>`;
+  }
+
+  function render() {
+    const q = document.getElementById("searchInput").value.toLowerCase();
+    const yr = document.getElementById("yearFilter").value;
+    const setVal = document.getElementById("setFilter").value;
+    const spec = document.getElementById("specialFilter").value;
+
+    let filtered = cards.filter(c => {
+      if (yr && String(c.year) !== yr) return false;
+      if (setVal && c.set !== setVal) return false;
+      if (spec === "1/1" && c.type !== "1/1") return false;
+      if (spec === "numbered" && c.type !== "1/1" && !c.type.startsWith("/")) return false;
+      if (spec === "auto" && c.auto !== "Y") return false;
+      if (spec === "slab" && !c.slab) return false;
+      if (spec === "iv" && !c.iv) return false;
+      if (spec === "bookend" && !c.bookend) return false;
+      if (spec === "photo" && !c.hasPhoto) return false;
+
+      const blob = `${c.year} ${c.set} ${c.num} ${c.subset} ${c.char} ${c.prop} ${c.type} ${c.slab} ${c.debut}`.toLowerCase();
+      return blob.includes(q);
+    });
+
+    if (sortCol) {
+      filtered.sort((a, b) => {
+        let vA = a[sortCol] ?? "";
+        let vB = b[sortCol] ?? "";
+        if (typeof vA === "number" && typeof vB === "number") {
+          return sortAsc ? vA - vB : vB - vA;
+        }
+        return sortAsc
+          ? String(vA).localeCompare(String(vB), undefined, { numeric: true })
+          : String(vB).localeCompare(String(vA), undefined, { numeric: true });
+      });
+    }
+
+    document.getElementById("rowCount").textContent = filtered.length;
+    document.getElementById("totalCards").textContent = filtered.reduce((sum, c) => sum + c.qty, 0);
+    document.getElementById("oneOfOneCount").textContent = filtered.filter(c => c.type === "1/1").length;
+    document.getElementById("photoCount").textContent = filtered.filter(c => c.hasPhoto).length;
+
+    const tbody = document.getElementById("tableBody");
+    tbody.innerHTML = filtered.map((c, idx) => `
+      <tr>
+        <td>
+          ${c.hasPhoto
+            ? `<button class="photo-btn"
+                 onmouseenter="showHover(event, ${idx})"
+                 onmousemove="moveHover(event)"
+                 onmouseleave="hideHover()"
+                 onclick="openModal(${idx})">📷 View</button>`
+            : `<span class="no-photo">—</span>`}
+          <button class="filename-hint" title="Copy expected filename: ${c.photo}" onclick="copyFilename(event, '${c.photo}')">📋</button>
+        </td>
+        <td>${c.year}</td>
+        <td>${c.set}</td>
+        <td><strong>${c.num}</strong></td>
+        <td>${c.subset}</td>
+        <td><strong>${c.char}</strong></td>
+        <td>${c.prop || "—"}</td>
+        <td><span class="badge ${getBadgeClass(c.type)}">${c.type}</span></td>
+        <td>${renderAttributes(c)}</td>
+        <td>${c.qty}</td>
+      </tr>
+    `).join("");
+
+    window.currentList = filtered;
+  }
+
+  const hoverPreview = document.getElementById("hoverPreview");
+  const hoverImg = document.getElementById("hoverImg");
+  const hoverCaption = document.getElementById("hoverCaption");
+
+  function showHover(e, idx) {
+    const card = window.currentList[idx];
+    hoverImg.src = card.photo;
+    hoverCaption.textContent = `${card.char} (${card.type}) — Click to enlarge`;
+    hoverPreview.style.display = "block";
+    moveHover(e);
+  }
+
+  function moveHover(e) {
+    const offset = 16;
+    let top = e.clientY + offset;
+    if (top + 330 > window.innerHeight) top = e.clientY - 330;
+    hoverPreview.style.left = (e.clientX + offset) + "px";
+    hoverPreview.style.top = Math.max(10, top) + "px";
+  }
+
+  function hideHover() {
+    hoverPreview.style.display = "none";
+  }
+
+  function openModal(idx) {
+    hideHover();
+    const card = window.currentList[idx];
+    document.getElementById("modalImg").src = card.photo;
+    document.getElementById("modalTitle").textContent = `${card.char} — #${card.num}`;
+    document.getElementById("modalSub").textContent = `${card.year} Topps ${card.set} • ${card.subset} (${card.type})`;
+    document.getElementById("modalPath").textContent = card.photo;
+    document.getElementById("modal").style.display = "flex";
+  }
+
+  function closeModal(e) {
+    if (e.target.id === "modal") document.getElementById("modal").style.display = "none";
+  }
+
+  document.getElementById("searchInput").addEventListener("input", render);
+  document.getElementById("yearFilter").addEventListener("change", render);
+  document.getElementById("setFilter").addEventListener("change", render);
+  document.getElementById("specialFilter").addEventListener("change", render);
+
+  render();
+  detectPhotos();
+</script>
+</body>
+</html>
